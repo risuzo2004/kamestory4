@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Seychelles Odyssey</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+    background: linear-gradient(180deg, #090f1d 0%, #16223d 42%, #2c3a63 76%, #596387 100%);
+    background-attachment: fixed;
+    color: #f1f5f9;
+    min-height: 100vh;
+    padding: 16px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  /* トップページ */
+  #top-screen {
+    width: 100%;
+    max-width: 760px;
+    min-height: 75vh;
+    background: rgba(10, 16, 30, 0.78);
+    border: 1px solid rgba(180, 196, 230, 0.25);
+    border-radius: 20px;
+    padding: 36px 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+  }
+  .dawn-title {
+    font-size: 2.3rem;
+    letter-spacing: 0.14em;
+    color: #e2e8f0;
+    margin: 0 0 14px 0;
+    opacity: 0;
+    filter: blur(12px);
+    transform: translateY(12px);
+    animation: dawnEmergence 2.8s ease-out forwards;
+    text-shadow: 0 0 28px rgba(165, 180, 252, 0.45);
+  }
+  @keyframes dawnEmergence {
+    0% {
+      opacity: 0;
+      filter: blur(14px);
+      transform: translateY(14px);
+    }
+    65% {
+      opacity: 0.85;
+      filter: blur(3px);
+    }
+    100% {
+      opacity: 1;
+      filter: blur(0);
+      transform: translateY(0);
+    }
+  }
+  .top-sub {
+    color: #94a3b8;
+    font-size: 0.98rem;
+    line-height: 1.75;
+    max-width: 520px;
+    margin-bottom: 32px;
+    opacity: 0;
+    animation: fadeSub 1.6s ease-out 1.1s forwards;
+  }
+  @keyframes fadeSub {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .start-btn {
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    color: #ffffff;
+    border: 1px solid rgba(147, 197, 253, 0.5);
+    border-radius: 14px;
+    padding: 15px 42px;
+    font-size: 1.15rem;
+    font-weight: bold;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(37, 99, 235, 0.45);
+    opacity: 0;
+    animation: fadeSub 1.2s ease-out 1.8s forwards;
+  }
+  .start-btn:hover {
+    background: linear-gradient(135deg, #3b82f6, #2563eb);
+  }
+
+  /* 本編画面 */
+  #game-screen {
+    display: none;
+    width: 100%;
+    max-width: 780px;
+    background: rgba(12, 19, 36, 0.88);
+    border: 1px solid rgba(180, 196, 230, 0.25);
+    border-radius: 18px;
+    padding: 22px;
+    align-self: flex-start;
+  }
+  .header-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .game-title {
+    margin: 0;
+    font-size: 1.3rem;
+    letter-spacing: 0.08em;
+    color: #cbd5e1;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .controls button {
+    border: none;
+    border-radius: 8px;
+    padding: 10px 15px;
+    font-size: 0.92rem;
+    font-weight: bold;
+    cursor: pointer;
+    color: #ffffff;
+  }
+  .btn-play { background: #2563eb; }
+  .btn-pause { background: #d97706; }
+  .btn-rewind { background: #475569; }
+  .btn-voice { background: #0d9488; }
+  .btn-voice.listening { background: #dc2626; }
+
+  .status {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.06);
+    padding: 10px;
+    border-radius: 10px;
+    margin-bottom: 16px;
+    font-size: 0.85rem;
+    text-align: center;
+  }
+  .status span {
+    display: block;
+    font-size: 1rem;
+    font-weight: bold;
+    color: #93c5fd;
+    margin-top: 2px;
+  }
+  .chapter {
+    font-size: 0.86rem;
+    color: #94a3b8;
+    margin-bottom: 4px;
+  }
+  h2 {
+    margin: 0 0 12px 0;
+    font-size: 1.25rem;
+    color: #f8fafc;
+  }
+  .story {
+    white-space: pre-line;
+    line-height: 1.9;
+    font-size: 1.03rem;
+    background: rgba(255, 255, 255, 0.04);
+    padding: 18px;
+    border-radius: 12px;
+    border-left: 3px solid #64748b;
+    margin-bottom: 18px;
+  }
+  .choices {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .choice-btn {
+    background: rgba(30, 41, 59, 0.9);
+    color: #f8fafc;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-size: 0.98rem;
+    line-height: 1.5;
+    text-align: left;
+    cursor: pointer;
+  }
+  .choice-btn:hover {
+    background: rgba(51, 65, 85, 0.95);
+    border-color: #93c5fd;
+  }
+  .voice-log {
+    margin-top: 14px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: rgba(15, 23, 42, 0.7);
+    font-size: 0.88rem;
+    color: #cbd5e1;
+  }
+  @media (max-width: 600px) {
+    .dawn-title { font-size: 1.75rem; }
+    .status { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<!-- トップページ -->
+<div id="top-screen">
+  <h1 class="dawn-title">Seychelles Odyssey</h1>
+  <p class="top-sub">
+    夜明け前の薄明かりに包まれたセーシェルの砂浜から始まる、ウミガメの長い旅路。<br>
+    生まれてから大海原を巡り、再び故郷へ帰るまでの物語を音声とともに体験してください。
+  </p>
+  <button class="start-btn" onclick="enterGame()">スタート</button>
+</div>
+
+<!-- 本編画面 -->
+<div id="game-screen">
+  <div class="header-top">
+    <div class="game-title">Seychelles Odyssey</div>
+    <div id="scene-counter" style="font-size:0.85rem; color:#94a3b8;"></div>
+  </div>
+
+  <div class="controls">
+    <button class="btn-play" onclick="playCurrent()">再生</button>
+    <button class="btn-pause" onclick="pauseCurrent()">一時停止</button>
+    <button class="btn-rewind" onclick="rewindCurrent()">巻き戻し</button>
+    <button id="voice-btn" class="btn-voice" onclick="listenChoice()">音声で答える</button>
+  </div>
+
+  <div class="status">
+    <div>年齢<span id="s-age">0歳</span></div>
+    <div>体力<span id="s-hp">100</span></div>
+    <div>知恵<span id="s-wis">10</span></div>
+    <div>絆<span id="s-bnd">10</span></div>
+  </div>
+
+  <div id="chapter" class="chapter"></div>
+  <h2 id="title"></h2>
+  <div id="story" class="story"></div>
+  <div id="choices" class="choices"></div>
+  <div id="voice-log" class="voice-log">「再生」で読み上げます。「音声で答える」を押して「1番」「2番」「3番」と話すと選択できます。</div>
+</div>
+
+<script>
+const SCENES = {
+  s1: {
+    step: "1 / 14",
+    age: "0歳（孵化）",
+    chapter: "第1章：明け方の砂浜",
+    title: "まだ夜の残る薄明かり",
+    text: "インド洋のセーシェル諸島、アルダブラ環礁の白い砂浜。時計の針はまだ夜明け前の時刻を指し、東の空が深い群青から淡い薄明かりへと変わり始めたばかりです。\n\nひんやりとした潮風が砂の上を撫で、波打ち際からは寄せては返す一定の波音が聞こえてきます。温かい砂の中で卵の殻を破ったあなたは、小さなヒレを震わせながら地上へと顔を上げました。\n\n周囲の砂からは、同じ巣から孵ったばかりの兄弟たちが次々と這い出してきます。海まではまだ数メートルの砂浜が続いています。最初にどう動きますか？",
+    choices: [
+      { label: "1. 砂の上でしばらくじっとし、周囲の音と気配を確かめてから進む", next: "s2", hp: 0, wis: 12, bnd: 0 },
+      { label: "2. 湿った砂の斜面を狙い、ヒレを力強く漕いで波打ち際へ向かう", next: "s2", hp: -5, wis: 6, bnd: 4 },
+      { label: "3. 砂から出られずにいる隣りの兄弟に寄り添い、一緒に砂を掻く", next: "s2", hp: -5, wis: 6, bnd: 15 }
+    ]
+  },
+  s2: {
+    step: "2 / 14",
+    age: "0歳（孵化）",
+    chapter: "第1章：明け方の砂浜",
+    title: "砂浜の影と波打ち際",
+    text: "薄明かりの中を進むと、岩陰や流木のそばに動く影が見えてきます。夜明け前の砂浜には、スナガニやヤシガニ、そして上空を旋回する海鳥の姿もあります。\n\n一歩ごとに砂の重さを感じながら、あなたは波の飛沫が届く場所へと近づいていきます。波の引き際と押し寄せる波の境目で、どんな判断をしますか？",
+    choices: [
+      { label: "1. 影が通り過ぎるのを待ってから、波の引き際に合わせて駆け出す", next: "s3", hp: 0, wis: 12, bnd: 4 },
+      { label: "2. 押し寄せる波の勢いに乗り、一気に深い水辺へと飛び込む", next: "s3", hp: -8, wis: 6, bnd: 4 },
+      { label: "3. 兄弟と声を掛け合うように並び、互いに位置を確かめながら進む", next: "s3", hp: -4, wis: 6, bnd: 14 }
+    ]
+  },
+  s3: {
+    step: "3 / 14",
+    age: "1歳（幼年期）",
+    chapter: "第2章：サンゴ礁の浅瀬",
+    title: "冷たい海水と最初の泳ぎ",
+    text: "ついに冷たい海水が全身を包みました。砂の上では重かった体がふわりと浮かび、ヒレを動かすと水の中を滑るように進みます。\n\nセーシェルの浅瀬には、薄明かりの光を透かす海藻の森と、複雑な形をしたサンゴ礁が広がっています。ここでは小さな魚たちが群れを作り、潮の流れに乗って漂っています。浅瀬での暮らしをどう始めますか？",
+    choices: [
+      { label: "1. 海藻が密集する静かな場所を選び、栄養を蓄えながら体力を整える", next: "s4", hp: 15, wis: 6, bnd: 4 },
+      { label: "2. サンゴの隙間を縫って泳ぎ、潮の満ち引きや地形をじっくり覚える", next: "s4", hp: 0, wis: 15, bnd: 4 },
+      { label: "3. 小魚たちの群れの近くに留まり、泳ぎのリズムや警戒の仕草を学ぶ", next: "s4", hp: 5, wis: 6, bnd: 14 }
+    ]
+  },
+  s4: {
+    step: "4 / 14",
+    age: "2歳（幼年期）",
+    chapter: "第2章：サンゴ礁の浅瀬",
+    title: "潮の流れとサンゴの迷宮",
+    text: "浅瀬での日々が重なり、甲羅の輪郭がくっきりとしてきました。ある日の夕方から明け方にかけて、普段よりも強い潮流がサンゴ礁の縁を通り過ぎていきます。\n\n潮の流れは恵みを運ぶこともあれば、慣れない生き物を遠くへ押し流すこともあります。この流れとどう向き合いますか？",
+    choices: [
+      { label: "1. 岩陰に体を預け、流れの強さと向きを観察してから動く", next: "s5", hp: 5, wis: 14, bnd: 4 },
+      { label: "2. 流れの緩やかな内側の水路を選び、着実に泳ぎ続ける", next: "s5", hp: 10, wis: 8, bnd: 4 },
+      { label: "3. 同じように流れに揺られている仲間のカメと合図を交わし、離れずに進む", next: "s5", hp: 5, wis: 8, bnd: 14 }
+    ]
+  },
+  s5: {
+    step: "5 / 14",
+    age: "4歳（成長期）",
+    chapter: "第2章：サンゴ礁の浅瀬",
+    title: "外洋を望む縁（へり）",
+    text: "浅瀬のサンゴ礁を抜けると、急に水深が深くなり、濃い青色の外洋が広がっています。そこからは遠くの海流のうねりと、まだ見ぬ広い世界の気配が伝わってきます。\n\n浅瀬に留まれば安心ですが、外洋へ出ればより広い海を知ることができます。どう決断しますか？",
+    choices: [
+      { label: "1. もう少し浅瀬で力を蓄え、十分に育ってから外洋へ向かう", next: "s6", hp: 12, wis: 8, bnd: 6 },
+      { label: "2. 外洋へつながる海流の境目まで泳ぎ出し、流れの感覚を掴む", next: "s6", hp: -5, wis: 16, bnd: 4 },
+      { label: "3. 旅立つ気配を見せる仲間の後を追い、群れと行動を共にする", next: "s6", hp: 0, wis: 8, bnd: 16 }
+    ]
+  },
+  s6: {
+    step: "6 / 14",
+    age: "6歳（若年期）",
+    chapter: "第3章：インド洋の大回遊",
+    title: "広大なインド洋へ",
+    text: "あなたはセーシェルの浅瀬を離れ、インド洋の広大な海へと漕ぎ出しました。周りを見渡せば水平線と深い青が続き、昼も夜も休むことなく海流が流れています。\n\n長い回遊の旅では、どこで休み、どの流れに乗るかが生き抜く鍵になります。最初の長い航路をどう進みますか？",
+    choices: [
+      { label: "1. 栄養豊富な海域を探しながら、無理のない速さで着実に泳ぐ", next: "s7", hp: 12, wis: 8, bnd: 4 },
+      { label: "2. 地球の磁場と水温の変化を感じ取り、安定した海流ルートを選ぶ", next: "s7", hp: 0, wis: 16, bnd: 4 },
+      { label: "3. 同じ航路をゆくウミガメや海棲生物と距離を保ちながら進む", next: "s7", hp: 5, wis: 6, bnd: 14 }
+    ]
+  },
+  s7: {
+    step: "7 / 14",
+    age: "8歳（若年期）",
+    chapter: "第3章：インド洋の大回遊",
+    title: "漂流物と海の異変",
+    text: "外洋を泳いでいると、自然の海藻やクラゲに混じって、人間の暮らす陸から流れてきたプラスチック片やロープなどが漂っていることがあります。\n\n見慣れないものが視界に入ったとき、どう判断しますか？",
+    choices: [
+      { label: "1. 匂いや動きを確かめ、怪しいものは口にせず大きく迂回する", next: "s8", hp: 5, wis: 15, bnd: 4 },
+      { label: "2. 絡まりそうなロープや網には近づかず、深い層へ潜ってやり過ごす", next: "s8", hp: 5, wis: 10, bnd: 8 },
+      { label: "3. 近くを泳ぐ若い個体が近づかないよう、進路を変える合図を送る", next: "s8", hp: 0, wis: 8, bnd: 15 }
+    ]
+  },
+  s8: {
+    step: "8 / 14",
+    age: "10歳（壮年期）",
+    chapter: "第3章：インド洋の大回遊",
+    title: "深海の静けさとクジラの気配",
+    text: "長い回遊の途中、水深が深く静まり返った海域を通過します。遠くから低い響きが水を通して伝わってきます。大きな生き物たちが長い距離を移動しながら交わす気配です。\n\nあなたはヒレをゆっくりと動かし、この広大な海の広がりを全身で受け止めます。どう進みますか？",
+    choices: [
+      { label: "1. 呼吸を整えながら長い距離を泳ぎ抜き、持久力を高める", next: "s9", hp: 12, wis: 6, bnd: 6 },
+      { label: "2. 水温や流れのわずかな違いを読み取り、次の海流へとつなぐ", next: "s9", hp: 0, wis: 15, bnd: 6 },
+      { label: "3. 周囲の生き物たちの気配に耳を澄ませ、穏やかなルートを選ぶ", next: "s9", hp: 6, wis: 6, bnd: 15 }
+    ]
+  },
+  s9: {
+    step: "9 / 14",
+    age: "12歳（壮年期）",
+    chapter: "第3章：インド洋の大回遊",
+    title: "回遊の折り返し地点",
+    text: "旅を始めてから長い年月が経ち、あなたの体は大きく逞しく育ちました。外洋のあちこちで季節の変わり目を感じながら、あるとき心の奥から強い向きが浮かび上がります。\n\nそれは、かつて生まれたセーシェルの海と砂浜へと向かう感覚です。帰路に向けた最初の選択をします。",
+    choices: [
+      { label: "1. 十分に休養と食事をとってから、故郷へ向かう進路を固める", next: "s10", hp: 14, wis: 8, bnd: 4 },
+      { label: "2. これまで覚えてきた海流と磁場の記憶をたどり、正確な方角へ舵を切る", next: "s10", hp: 0, wis: 16, bnd: 4 },
+      { label: "3. 旅路で出会った仲間たちと別れを惜しみつつ、それぞれの道を確認する", next: "s10", hp: 4, wis: 6, bnd: 15 }
+    ]
+  },
+  s10: {
+    step: "10 / 14",
+    age: "14歳（成熟期）",
+    chapter: "第4章：嵐と試練の海路",
+    title: "荒れる海面と深い潜行",
+    text: "故郷セーシェルへと近づく海域で、天候が崩れ始めます。海面では強い風と高い波が立ち、うねりが大きく揺れ動いています。\n\n波の荒れる海面で耐えるか、それとも深く潜って静かな層を進むか。あなたの選択が問われます。",
+    choices: [
+      { label: "1. 深く潜水して波の影響を避け、落ち着いた水深で前へ進む", next: "s11", hp: 4, wis: 16, bnd: 4 },
+      { label: "2. 息継ぎのタイミングを慎重に見極め、力強く泳ぎ切る", next: "s11", hp: -10, wis: 10, bnd: 4 },
+      { label: "3. 流れに押されて散らばりそうな仲間と位置を確かめ合いながら進む", next: "s11", hp: -4, wis: 6, bnd: 15 }
+    ]
+  },
+  s11: {
+    step: "11 / 14",
+    age: "15歳（成熟期）",
+    chapter: "第4章：嵐と試練の海路",
+    title: "漂流する網と最後の関門",
+    text: "荒れた海を抜けると、セーシェル諸島の島影が少しずつ近づいてきます。しかしその手前で、海中に漂う古い漁網や障害物が進路の一部を塞いでいます。\n\n焦らず慎重に通り抜ける必要があります。どう行動しますか？",
+    choices: [
+      { label: "1. 網の端や下の隙間を落ち着いて見極め、安全に通り抜ける", next: "s12", hp: 4, wis: 16, bnd: 4 },
+      { label: "2. 網に絡まった生き物がいないか確かめ、無理のない範囲で助ける", next: "s12", hp: -8, wis: 8, bnd: 16 },
+      { label: "3. 自分の体勢を低く保ち、慎重に距離をとって迂回する", next: "s12", hp: 8, wis: 10, bnd: 4 }
+    ]
+  },
+  s12: {
+    step: "12 / 14",
+    age: "16歳（帰還）",
+    chapter: "第5章：再び明け方のセーシェルへ",
+    title: "薄明かりの水平線",
+    text: "長い旅路の果てに、ついにセーシェルの海へと戻ってきました。空はまだ夜が明けきらない薄明かりに包まれ、海面には淡い光が静かに揺れています。\n\n懐かしい潮の匂いと、浅瀬の穏やかな波音があなたを迎えます。いよいよ砂浜へと向かうときが来ました。",
+    choices: [
+      { label: "1. 浅瀬の波に身を任せ、ゆっくりと砂浜へと近づく", next: "s13", hp: 10, wis: 10, bnd: 8 },
+      { label: "2. 周囲の安全を最後まで確かめながら、慎重に波打ち際へ進む", next: "s13", hp: 6, wis: 14, bnd: 6 },
+      { label: "3. ともに海を生き抜いた命への感謝を胸に、浜辺へと向かう", next: "s13", hp: 6, wis: 8, bnd: 14 }
+    ]
+  },
+  s13: {
+    step: "13 / 14",
+    age: "16歳（帰還）",
+    chapter: "第5章：再び明け方のセーシェルへ",
+    title: "砂浜への上陸",
+    text: "波に押されて砂の上へ上がると、かつて生まれたときと同じ砂の感触が前ヒレに伝わります。薄明かりの空の下、静かな浜辺にあなたの足跡とヒレの跡が刻まれていきます。\n\n長い旅路の締めくくりとして、この浜辺でどんな時を迎えますか？",
+    choices: [
+      { label: "1. 静かな砂浜で命を繋ぐ営みを果たし、夜明けを迎える", next: "END", hp: 0, wis: 0, bnd: 0 }
+    ]
+  }
+};
+
+let currentId = "s1";
+let historyList = [];
+let stats = { hp: 100, wis: 10, bnd: 10, age: "0歳（孵化）" };
+let isEnded = false;
+let speechChunks = [];
+let chunkIndex = 0;
+let isPaused = false;
+let recognition = null;
+
+function enterGame() {
+  document.getElementById("top-screen").style.display = "none";
+  document.getElementById("game-screen").style.display = "block";
+  historyList = [];
+  stats = { hp: 100, wis: 10, bnd: 10, age: "0歳（孵化）" };
+  isEnded = false;
+  renderScene("s1");
+  playCurrent();
+}
+
+function renderScene(id) {
+  stopSpeechOnly();
+
+  if (id === "END") {
+    isEnded = true;
+    document.getElementById("scene-counter").textContent = "14 / 14";
+    document.getElementById("chapter").textContent = "最終章：夜明けの結び";
+
+    let endingTitle = "【エンディング】薄明かりの帰還";
+    let endingBody = "";
+    if (stats.wis >= 65 && stats.bnd >= 55) {
+      endingTitle = "【真エンディング】海流と絆を継ぐ旅人";
+      endingBody = "深い知恵と仲間との絆を携え、あなたは再びセーシェルの薄明かりの砂浜へと帰ってきました。\n\n広い海で学んだすべてがあなたの歩みを支え、新しい命へと静かに受け継がれていきます。夜明けの光が水平線を照らす中、物語は穏やかに幕を閉じます。";
+    } else if (stats.wis >= 60) {
+      endingTitle = "【エンディング】海を知る賢き回遊者";
+      endingBody = "海流と潮の読み方を身につけたあなたは、長い旅路を乗り越えて故郷セーシェルの砂浜へ戻ってきました。\n\n薄明かりの波音に包まれながら、あなたは確かな歩みで新しい命のバトンを繋ぎます。";
+    } else {
+      endingTitle = "【エンディング】故郷の砂浜へ";
+      endingBody = "数々の波と海を越え、あなたは生まれ故郷セーシェルの砂浜へとたどり着きました。\n\n夜明け前の静かな浜辺で、長い旅の記憶と新しい命の物語が重なります。";
+    }
+
+    document.getElementById("title").textContent = endingTitle;
+    document.getElementById("story").textContent = endingBody;
+    document.getElementById("choices").innerHTML =
+      '<button class="choice-btn" onclick="enterGame()">1. トップページから最初からやり直す</button>';
+    return;
+  }
+
+  isEnded = false;
+  currentId = id;
+  const sc = SCENES[id];
+  stats.age = sc.age;
+
+  document.getElementById("scene-counter").textContent = sc.step;
+  document.getElementById("s-age").textContent = stats.age;
+  document.getElementById("s-hp").textContent = Math.max(0, stats.hp);
+  document.getElementById("s-wis").textContent = stats.wis;
+  document.getElementById("s-bnd").textContent = stats.bnd;
+
+  document.getElementById("chapter").textContent = sc.chapter;
+  document.getElementById("title").textContent = sc.title;
+  document.getElementById("story").textContent = sc.text;
+
+  const choicesEl = document.getElementById("choices");
+  choicesEl.innerHTML = "";
+  sc.choices.forEach((c, idx) => {
+    const btn = document.createElement("button");
+    btn.className = "choice-btn";
+    btn.textContent = c.label;
+    btn.onclick = () => selectChoice(idx);
+    choicesEl.appendChild(btn);
+  });
+}
+
+function selectChoice(idx) {
+  if (isEnded) {
+    enterGame();
+    return;
+  }
+  const sc = SCENES[currentId];
+  const choice = sc.choices[idx];
+  if (!choice) return;
+
+  historyList.push({
+    id: currentId,
+    stats: { ...stats }
+  });
+
+  stats.hp += choice.hp;
+  stats.wis += choice.wis;
+  stats.bnd += choice.bnd;
+
+  renderScene(choice.next);
+  playCurrent();
+}
+
+function stopSpeechOnly() {
+  isPaused = false;
+  speechChunks = [];
+  chunkIndex = 0;
+  if ("speechSynthesis" in window) {
+    try { window.speechSynthesis.cancel(); } catch (e) {}
+  }
+}
+
+function buildSpeechText() {
+  if (isEnded) {
+    return document.getElementById("title").textContent + "。" + document.getElementById("story").textContent;
+  }
+  const sc = SCENES[currentId];
+  let full = sc.chapter + "。" + sc.title + "。" + sc.text + "。選択肢は、";
+  sc.choices.forEach((c) => {
+    full += c.label + "。";
+  });
+  return full;
+}
+
+function speakNextChunk() {
+  if (isPaused || chunkIndex >= speechChunks.length) {
+    if (chunkIndex >= speechChunks.length) {
+      document.getElementById("voice-log").textContent = "読み上げが完了しました。「音声で答える」または選択肢をタップしてください。";
+    }
+    return;
+  }
+  const utter = new SpeechSynthesisUtterance(speechChunks[chunkIndex]);
+  utter.lang = "ja-JP";
+  utter.rate = 1.0;
+  utter.onend = () => {
+    chunkIndex++;
+    speakNextChunk();
+  };
+  utter.onerror = () => {
+    chunkIndex++;
+    speakNextChunk();
+  };
+  window.speechSynthesis.speak(utter);
+}
+
+function playCurrent() {
+  if (!("speechSynthesis" in window)) {
+    document.getElementById("voice-log").textContent = "このブラウザは音声読み上げに対応していません。";
+    return;
+  }
+  if (isPaused && speechChunks.length > 0) {
+    isPaused = false;
+    window.speechSynthesis.resume();
+    document.getElementById("voice-log").textContent = "読み上げを再開しました。";
+    return;
+  }
+  stopSpeechOnly();
+  const text = buildSpeechText();
+  const parts = text.split(/(?<=[。！？\n])/).filter(s => s.trim().length > 0);
+  speechChunks = parts.length > 0 ? parts : [text];
+  chunkIndex = 0;
+  document.getElementById("voice-log").textContent = "読み上げ中...";
+  speakNextChunk();
+}
+
+function pauseCurrent() {
+  if (!("speechSynthesis" in window)) return;
+  if (window.speechSynthesis.speaking && !window.speechSynthesis.paused) {
+    isPaused = true;
+    window.speechSynthesis.pause();
+    document.getElementById("voice-log").textContent = "一時停止しました。「再生」で続きから読めます。";
+  }
+}
+
+function rewindCurrent() {
+  stopSpeechOnly();
+  if (isEnded && historyList.length > 0) {
+    const prev = historyList.pop();
+    stats = { ...prev.stats };
+    renderScene(prev.id);
+    document.getElementById("voice-log").textContent = "一つ前の場面に巻き戻しました。";
+    return;
+  }
+  if (historyList.length > 0) {
+    const prev = historyList.pop();
+    stats = { ...prev.stats };
+    renderScene(prev.id);
+    document.getElementById("voice-log").textContent = "一つ前の場面に巻き戻しました。";
+  } else {
+    renderScene("s1");
+    document.getElementById("voice-log").textContent = "最初の場面に巻き戻しました。";
+  }
+}
+
+function listenChoice() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const logEl = document.getElementById("voice-log");
+  const btnEl = document.getElementById("voice-btn");
+
+  if (!SR) {
+    logEl.textContent = "お使いのブラウザは音声認識に対応していません。選択肢をタップしてください。";
+    return;
+  }
+
+  stopSpeechOnly();
+
+  if (recognition) {
+    try { recognition.stop(); } catch (e) {}
+  }
+
+  const rec = new SR();
+  recognition = rec;
+  rec.lang = "ja-JP";
+  rec.interimResults = false;
+  rec.maxAlternatives = 3;
+
+  rec.onstart = () => {
+    btnEl.classList.add("listening");
+    btnEl.textContent = "聞き取り中...";
+    logEl.textContent = "「1番」「2番」「3番」と話してください...";
+  };
+
+  rec.onresult = (event) => {
+    let heard = "";
+    for (let i = 0; i < event.results[0].length; i++) {
+      heard += event.results[0][i].transcript + " ";
+    }
+    heard = heard.trim();
+    logEl.textContent = "認識した声：「" + heard + "」";
+
+    if (/1|１|一|いち|一番|ひとつ/.test(heard)) {
+      selectChoice(0);
+    } else if (/2|２|二|に|二番|ふたつ/.test(heard)) {
+      selectChoice(1);
+    } else if (/3|３|三|さん|三番|みっつ/.test(heard)) {
+      selectChoice(2);
+    } else {
+      logEl.textContent = "「" + heard + "」と聞こえました。「1番」「2番」「3番」のどれかで答えてください。";
+    }
+  };
+
+  rec.onerror = (e) => {
+    logEl.textContent = "音声認識がうまくいきませんでした（" + e.error + "）。もう一度押すか、ボタンをタップしてください。";
+  };
+
+  rec.onend = () => {
+    btnEl.classList.remove("listening");
+    btnEl.textContent = "音声で答える";
+    recognition = null;
+  };
+
+  rec.start();
+}
+</script>
+</body>
+</html>
